@@ -1,0 +1,36 @@
+# Private configuration (keep only the example file)
+config_private/*
+!config_private/private_params.example.json
+
+# Research data, results, and trained models
+data/
+results/
+*.joblib
+*.npz
+*.npy
+*.pkl
+*.pickle
+*.ckpt
+*.pt
+*.pth
+*.h5
+
+# Virtual environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Credentials and local settings
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets*
+credentials*
+.claude/settings.local.json

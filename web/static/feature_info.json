@@ -1,0 +1,665 @@
+{
+ "source": "results/v2/hrv_input_design_20261126_b/feature_sets.csv",
+ "source_sha256": "f311bb579a93d494b703923b58b525025f8e53d195c42666c31322ae8db11e7d",
+ "note": "승인된 입력 구성 표(v90)에서 만든 화면 설명용 사본. 계산에는 쓰지 않는다.",
+ "sets": {
+  "M0": [
+   "M0_MeanNN",
+   "M0_SDNN",
+   "M0_RMSSD",
+   "M0_pNN50",
+   "M0_SD2"
+  ],
+  "M1": [
+   "M0_MeanNN",
+   "M0_SDNN",
+   "M0_RMSSD",
+   "M0_pNN50",
+   "M0_SD2",
+   "NK_SDANN1",
+   "NK_SDNNI1",
+   "NK_CVNN",
+   "NK_MedianNN",
+   "NK_MadNN",
+   "NK_MCVNN",
+   "NK_IQRNN",
+   "NK_SDRMSSD",
+   "NK_Prc20NN",
+   "NK_Prc80NN",
+   "NK_pNN20",
+   "NK_HTI",
+   "NK_CSI",
+   "NK_CVI",
+   "NK_CSI_Modified",
+   "NK_PIP",
+   "NK_IALS",
+   "NK_PSS",
+   "NK_PAS",
+   "NK_GI",
+   "NK_SI",
+   "NK_AI",
+   "NK_PI",
+   "NK_C1d",
+   "NK_SD1d",
+   "NK_C2d",
+   "NK_SD2d",
+   "NK_SD2a",
+   "NK_Cd",
+   "NK_SDNNd",
+   "NK_SDNNa",
+   "NK_DFA_alpha1",
+   "NK_MFDFA_alpha1_Peak",
+   "NK_MFDFA_alpha1_Mean",
+   "NK_MFDFA_alpha1_Max",
+   "NK_MFDFA_alpha1_Delta",
+   "NK_MFDFA_alpha1_Asymmetry",
+   "NK_DFA_alpha2",
+   "NK_MFDFA_alpha2_Width",
+   "NK_MFDFA_alpha2_Peak",
+   "NK_MFDFA_alpha2_Mean",
+   "NK_MFDFA_alpha2_Max",
+   "NK_MFDFA_alpha2_Delta",
+   "NK_MFDFA_alpha2_Asymmetry",
+   "NK_MFDFA_alpha2_Fluctuation",
+   "NK_MFDFA_alpha2_Increment",
+   "NK_ApEn",
+   "NK_SampEn",
+   "NK_ShanEn",
+   "NK_FuzzyEn",
+   "NK_MSEn",
+   "NK_CMSEn",
+   "NK_RCMSEn",
+   "NK_HFD",
+   "NK_LZC",
+   "NK_Symbolic_EqualProb4_0V",
+   "NK_Symbolic_EqualProb4_1V",
+   "NK_Symbolic_EqualProb4_2LV",
+   "NK_Symbolic_EqualProb4_2UV",
+   "NK_VLF",
+   "NK_LF",
+   "NK_TP",
+   "NK_LFHF",
+   "NK_LFn",
+   "NK_HFn",
+   "NK_LnHF"
+  ],
+  "M2": [
+   "M0_MeanNN",
+   "M0_SDNN",
+   "M0_RMSSD",
+   "M0_pNN50",
+   "M0_SD2",
+   "NK_SDANN1",
+   "NK_SDNNI1",
+   "NK_CVNN",
+   "NK_CVSD",
+   "NK_MedianNN",
+   "NK_MadNN",
+   "NK_MCVNN",
+   "NK_IQRNN",
+   "NK_SDRMSSD",
+   "NK_Prc20NN",
+   "NK_Prc80NN",
+   "NK_pNN20",
+   "NK_MinNN",
+   "NK_MaxNN",
+   "NK_HTI",
+   "NK_TINN",
+   "NK_CSI",
+   "NK_CVI",
+   "NK_CSI_Modified",
+   "NK_PIP",
+   "NK_IALS",
+   "NK_PSS",
+   "NK_PAS",
+   "NK_GI",
+   "NK_SI",
+   "NK_AI",
+   "NK_PI",
+   "NK_C1d",
+   "NK_SD1d",
+   "NK_SD1a",
+   "NK_C2d",
+   "NK_SD2d",
+   "NK_SD2a",
+   "NK_Cd",
+   "NK_SDNNd",
+   "NK_SDNNa",
+   "NK_DFA_alpha1",
+   "NK_MFDFA_alpha1_Width",
+   "NK_MFDFA_alpha1_Peak",
+   "NK_MFDFA_alpha1_Mean",
+   "NK_MFDFA_alpha1_Max",
+   "NK_MFDFA_alpha1_Delta",
+   "NK_MFDFA_alpha1_Asymmetry",
+   "NK_MFDFA_alpha1_Fluctuation",
+   "NK_MFDFA_alpha1_Increment",
+   "NK_DFA_alpha2",
+   "NK_MFDFA_alpha2_Width",
+   "NK_MFDFA_alpha2_Peak",
+   "NK_MFDFA_alpha2_Mean",
+   "NK_MFDFA_alpha2_Max",
+   "NK_MFDFA_alpha2_Delta",
+   "NK_MFDFA_alpha2_Asymmetry",
+   "NK_MFDFA_alpha2_Fluctuation",
+   "NK_MFDFA_alpha2_Increment",
+   "NK_ApEn",
+   "NK_SampEn",
+   "NK_ShanEn",
+   "NK_FuzzyEn",
+   "NK_MSEn",
+   "NK_CMSEn",
+   "NK_RCMSEn",
+   "NK_CD",
+   "NK_HFD",
+   "NK_KFD",
+   "NK_LZC",
+   "NK_Symbolic_EqualProb4_0V",
+   "NK_Symbolic_EqualProb4_1V",
+   "NK_Symbolic_EqualProb4_2LV",
+   "NK_Symbolic_EqualProb4_2UV",
+   "NK_VLF",
+   "NK_LF",
+   "NK_VHF",
+   "NK_TP",
+   "NK_LFHF",
+   "NK_LFn",
+   "NK_HFn",
+   "NK_LnHF"
+  ]
+ },
+ "features": {
+  "M0_MeanNN": {
+   "name": "MeanNN",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "F0_baseline"
+  },
+  "M0_SDNN": {
+   "name": "SDNN",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "F0_baseline"
+  },
+  "M0_RMSSD": {
+   "name": "RMSSD",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "F0_baseline"
+  },
+  "M0_pNN50": {
+   "name": "pNN50",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "F0_baseline"
+  },
+  "M0_SD2": {
+   "name": "SD2",
+   "family": "poincare",
+   "family_ko": "푸앵카레(비선형)",
+   "status": "F0_baseline"
+  },
+  "NK_SDANN1": {
+   "name": "SDANN1",
+   "family": "time_segment",
+   "family_ko": "시간 영역(구간)",
+   "status": "M1_core"
+  },
+  "NK_SDNNI1": {
+   "name": "SDNNI1",
+   "family": "time_segment",
+   "family_ko": "시간 영역(구간)",
+   "status": "M1_core"
+  },
+  "NK_CVNN": {
+   "name": "CVNN",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "M1_core"
+  },
+  "NK_CVSD": {
+   "name": "CVSD",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "M2_beat_sensitive"
+  },
+  "NK_MedianNN": {
+   "name": "MedianNN",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "M1_core"
+  },
+  "NK_MadNN": {
+   "name": "MadNN",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "M1_core"
+  },
+  "NK_MCVNN": {
+   "name": "MCVNN",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "M1_core"
+  },
+  "NK_IQRNN": {
+   "name": "IQRNN",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "M1_core"
+  },
+  "NK_SDRMSSD": {
+   "name": "SDRMSSD",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "M1_core"
+  },
+  "NK_Prc20NN": {
+   "name": "Prc20NN",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "M1_core"
+  },
+  "NK_Prc80NN": {
+   "name": "Prc80NN",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "M1_core"
+  },
+  "NK_pNN20": {
+   "name": "pNN20",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "M1_core"
+  },
+  "NK_MinNN": {
+   "name": "MinNN",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "M2_beat_sensitive"
+  },
+  "NK_MaxNN": {
+   "name": "MaxNN",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "M2_beat_sensitive"
+  },
+  "NK_HTI": {
+   "name": "HTI",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "M1_core"
+  },
+  "NK_TINN": {
+   "name": "TINN",
+   "family": "time",
+   "family_ko": "시간 영역",
+   "status": "M2_beat_sensitive"
+  },
+  "NK_CSI": {
+   "name": "CSI",
+   "family": "poincare",
+   "family_ko": "푸앵카레(비선형)",
+   "status": "M1_core"
+  },
+  "NK_CVI": {
+   "name": "CVI",
+   "family": "poincare",
+   "family_ko": "푸앵카레(비선형)",
+   "status": "M1_core"
+  },
+  "NK_CSI_Modified": {
+   "name": "CSI_Modified",
+   "family": "poincare",
+   "family_ko": "푸앵카레(비선형)",
+   "status": "M1_core"
+  },
+  "NK_PIP": {
+   "name": "PIP",
+   "family": "fragmentation",
+   "family_ko": "심박 단편화(비선형)",
+   "status": "M1_core"
+  },
+  "NK_IALS": {
+   "name": "IALS",
+   "family": "fragmentation",
+   "family_ko": "심박 단편화(비선형)",
+   "status": "M1_core"
+  },
+  "NK_PSS": {
+   "name": "PSS",
+   "family": "fragmentation",
+   "family_ko": "심박 단편화(비선형)",
+   "status": "M1_core"
+  },
+  "NK_PAS": {
+   "name": "PAS",
+   "family": "fragmentation",
+   "family_ko": "심박 단편화(비선형)",
+   "status": "M1_core"
+  },
+  "NK_GI": {
+   "name": "GI",
+   "family": "asymmetry",
+   "family_ko": "심박 비대칭(비선형)",
+   "status": "M1_core"
+  },
+  "NK_SI": {
+   "name": "SI",
+   "family": "asymmetry",
+   "family_ko": "심박 비대칭(비선형)",
+   "status": "M1_core"
+  },
+  "NK_AI": {
+   "name": "AI",
+   "family": "asymmetry",
+   "family_ko": "심박 비대칭(비선형)",
+   "status": "M1_core"
+  },
+  "NK_PI": {
+   "name": "PI",
+   "family": "asymmetry",
+   "family_ko": "심박 비대칭(비선형)",
+   "status": "M1_core"
+  },
+  "NK_C1d": {
+   "name": "C1d",
+   "family": "asymmetry",
+   "family_ko": "심박 비대칭(비선형)",
+   "status": "M1_core"
+  },
+  "NK_SD1d": {
+   "name": "SD1d",
+   "family": "asymmetry",
+   "family_ko": "심박 비대칭(비선형)",
+   "status": "M1_core"
+  },
+  "NK_SD1a": {
+   "name": "SD1a",
+   "family": "asymmetry",
+   "family_ko": "심박 비대칭(비선형)",
+   "status": "M2_beat_sensitive"
+  },
+  "NK_C2d": {
+   "name": "C2d",
+   "family": "asymmetry",
+   "family_ko": "심박 비대칭(비선형)",
+   "status": "M1_core"
+  },
+  "NK_SD2d": {
+   "name": "SD2d",
+   "family": "asymmetry",
+   "family_ko": "심박 비대칭(비선형)",
+   "status": "M1_core"
+  },
+  "NK_SD2a": {
+   "name": "SD2a",
+   "family": "asymmetry",
+   "family_ko": "심박 비대칭(비선형)",
+   "status": "M1_core"
+  },
+  "NK_Cd": {
+   "name": "Cd",
+   "family": "asymmetry",
+   "family_ko": "심박 비대칭(비선형)",
+   "status": "M1_core"
+  },
+  "NK_SDNNd": {
+   "name": "SDNNd",
+   "family": "asymmetry",
+   "family_ko": "심박 비대칭(비선형)",
+   "status": "M1_core"
+  },
+  "NK_SDNNa": {
+   "name": "SDNNa",
+   "family": "asymmetry",
+   "family_ko": "심박 비대칭(비선형)",
+   "status": "M1_core"
+  },
+  "NK_DFA_alpha1": {
+   "name": "DFA_alpha1",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MFDFA_alpha1_Width": {
+   "name": "MFDFA_alpha1_Width",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M2_beat_sensitive"
+  },
+  "NK_MFDFA_alpha1_Peak": {
+   "name": "MFDFA_alpha1_Peak",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MFDFA_alpha1_Mean": {
+   "name": "MFDFA_alpha1_Mean",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MFDFA_alpha1_Max": {
+   "name": "MFDFA_alpha1_Max",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MFDFA_alpha1_Delta": {
+   "name": "MFDFA_alpha1_Delta",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MFDFA_alpha1_Asymmetry": {
+   "name": "MFDFA_alpha1_Asymmetry",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MFDFA_alpha1_Fluctuation": {
+   "name": "MFDFA_alpha1_Fluctuation",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M2_beat_sensitive"
+  },
+  "NK_MFDFA_alpha1_Increment": {
+   "name": "MFDFA_alpha1_Increment",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M2_beat_sensitive"
+  },
+  "NK_DFA_alpha2": {
+   "name": "DFA_alpha2",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MFDFA_alpha2_Width": {
+   "name": "MFDFA_alpha2_Width",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MFDFA_alpha2_Peak": {
+   "name": "MFDFA_alpha2_Peak",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MFDFA_alpha2_Mean": {
+   "name": "MFDFA_alpha2_Mean",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MFDFA_alpha2_Max": {
+   "name": "MFDFA_alpha2_Max",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MFDFA_alpha2_Delta": {
+   "name": "MFDFA_alpha2_Delta",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MFDFA_alpha2_Asymmetry": {
+   "name": "MFDFA_alpha2_Asymmetry",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MFDFA_alpha2_Fluctuation": {
+   "name": "MFDFA_alpha2_Fluctuation",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MFDFA_alpha2_Increment": {
+   "name": "MFDFA_alpha2_Increment",
+   "family": "dfa_mfdfa",
+   "family_ko": "DFA·MFDFA(비선형)",
+   "status": "M1_core"
+  },
+  "NK_ApEn": {
+   "name": "ApEn",
+   "family": "entropy",
+   "family_ko": "엔트로피(비선형)",
+   "status": "M1_core"
+  },
+  "NK_SampEn": {
+   "name": "SampEn",
+   "family": "entropy",
+   "family_ko": "엔트로피(비선형)",
+   "status": "M1_core"
+  },
+  "NK_ShanEn": {
+   "name": "ShanEn",
+   "family": "entropy",
+   "family_ko": "엔트로피(비선형)",
+   "status": "M1_core"
+  },
+  "NK_FuzzyEn": {
+   "name": "FuzzyEn",
+   "family": "entropy",
+   "family_ko": "엔트로피(비선형)",
+   "status": "M1_core"
+  },
+  "NK_MSEn": {
+   "name": "MSEn",
+   "family": "entropy",
+   "family_ko": "엔트로피(비선형)",
+   "status": "M1_core"
+  },
+  "NK_CMSEn": {
+   "name": "CMSEn",
+   "family": "entropy",
+   "family_ko": "엔트로피(비선형)",
+   "status": "M1_core"
+  },
+  "NK_RCMSEn": {
+   "name": "RCMSEn",
+   "family": "entropy",
+   "family_ko": "엔트로피(비선형)",
+   "status": "M1_core"
+  },
+  "NK_CD": {
+   "name": "CD",
+   "family": "fractal_complexity",
+   "family_ko": "프랙털 복잡도(비선형)",
+   "status": "M2_beat_sensitive"
+  },
+  "NK_HFD": {
+   "name": "HFD",
+   "family": "fractal_complexity",
+   "family_ko": "프랙털 복잡도(비선형)",
+   "status": "M1_core"
+  },
+  "NK_KFD": {
+   "name": "KFD",
+   "family": "fractal_complexity",
+   "family_ko": "프랙털 복잡도(비선형)",
+   "status": "M2_beat_sensitive"
+  },
+  "NK_LZC": {
+   "name": "LZC",
+   "family": "fractal_complexity",
+   "family_ko": "프랙털 복잡도(비선형)",
+   "status": "M1_core"
+  },
+  "NK_Symbolic_EqualProb4_0V": {
+   "name": "Symbolic_EqualProb4_0V",
+   "family": "symbolic",
+   "family_ko": "기호 동역학(비선형)",
+   "status": "M1_core"
+  },
+  "NK_Symbolic_EqualProb4_1V": {
+   "name": "Symbolic_EqualProb4_1V",
+   "family": "symbolic",
+   "family_ko": "기호 동역학(비선형)",
+   "status": "M1_core"
+  },
+  "NK_Symbolic_EqualProb4_2LV": {
+   "name": "Symbolic_EqualProb4_2LV",
+   "family": "symbolic",
+   "family_ko": "기호 동역학(비선형)",
+   "status": "M1_core"
+  },
+  "NK_Symbolic_EqualProb4_2UV": {
+   "name": "Symbolic_EqualProb4_2UV",
+   "family": "symbolic",
+   "family_ko": "기호 동역학(비선형)",
+   "status": "M1_core"
+  },
+  "NK_VLF": {
+   "name": "VLF",
+   "family": "frequency",
+   "family_ko": "주파수 영역",
+   "status": "M1_core"
+  },
+  "NK_LF": {
+   "name": "LF",
+   "family": "frequency",
+   "family_ko": "주파수 영역",
+   "status": "M1_core"
+  },
+  "NK_VHF": {
+   "name": "VHF",
+   "family": "frequency",
+   "family_ko": "주파수 영역",
+   "status": "M2_beat_sensitive"
+  },
+  "NK_TP": {
+   "name": "TP",
+   "family": "frequency",
+   "family_ko": "주파수 영역",
+   "status": "M1_core"
+  },
+  "NK_LFHF": {
+   "name": "LFHF",
+   "family": "frequency",
+   "family_ko": "주파수 영역",
+   "status": "M1_core"
+  },
+  "NK_LFn": {
+   "name": "LFn",
+   "family": "frequency",
+   "family_ko": "주파수 영역",
+   "status": "M1_core"
+  },
+  "NK_HFn": {
+   "name": "HFn",
+   "family": "frequency",
+   "family_ko": "주파수 영역",
+   "status": "M1_core"
+  },
+  "NK_LnHF": {
+   "name": "LnHF",
+   "family": "frequency",
+   "family_ko": "주파수 영역",
+   "status": "M1_core"
+  }
+ }
+}

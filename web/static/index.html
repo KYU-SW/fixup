@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GLUVI 저혈당 예측 모니터 (연구용 프로토타입)</title>
+<link rel="icon" href="/static/assets/gluvi_logo.png">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/vendor/plotly.min.js" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <!-- 2026-11-30 최종 개선: 메뉴 4개(저혈당 예측 3 + 연구 결과 1). 환자 데이터는 대시보드·모델 성능 분석에 통합 -->
+  <aside class="side" aria-label="주 메뉴">
+    <a class="brand" href="#dashboard" aria-label="GLUVI 대시보드로 이동">
+      <img src="/static/assets/gluvi_logo.png" alt="Gluvi - Vital Life, Smarter Glucose Care">
+    </a>
+    <nav>
+      <p class="nav-group" id="ng-pred">저혈당 예측</p>
+      <ul aria-labelledby="ng-pred">
+        <li><a href="#dashboard" data-page="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>대시보드</span></a></li>
+        <li><a href="#ecg" data-page="ecg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2-5 3.5 11L15 8l1.6 4H22"/></svg><span>ECG·HRV 분석</span></a></li>
+        <li><a href="#verify" data-page="verify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l4.5 4.5L20 6.5"/><path d="M3 20h18" opacity=".55"/></svg><span>예측 결과 검증</span></a></li>
+      </ul>
+      <p class="nav-group" id="ng-res">연구 결과</p>
+      <ul aria-labelledby="ng-res">
+        <li><a href="#performance" data-page="performance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M10 20V5M15 20v-7M20 20V9"/></svg><span>모델 성능 분석</span></a></li>
+      </ul>
+    </nav>
+    <div class="side-note">
+      <p><b>연구용 프로토타입</b></p>
+      <p>저장된 과거 환자 기록을 다시 계산하는 재현·검증 화면입니다. 실시간 측정이나 의료 서비스가 아니며 진단·치료 판단에 쓸 수 없습니다.</p>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div id="demo-banner" class="demo-banner" role="status" hidden><strong>DEMO MODE · SYNTHETIC DATA</strong> 모든 환자·ECG 특징·모델·성능은 가상 자료에서 만든 값이며 실제 환자 또는 실제 연구 성능이 아닙니다. 일부 기능은 시연 미지원입니다.</div>
+    <header class="topbar" aria-label="현재 선택 조건">
+      <div class="ctx">
+        <span class="ctx-item" title="웹 추론을 지원하는 시연 환자입니다. 연구 평가는 10명 LOSO 그대로입니다."><span class="ctx-k">환자</span><strong id="demo-patient">–</strong></span>
+        <span class="ctx-item" id="ctx-time-wrap"><span class="ctx-k">예측 기준</span><strong id="ctx-time">–</strong></span>
+        <label class="ctx-item ctx-sel" id="ctx-set-wrap"><span class="ctx-k">특징 집합</span><select id="sel-set"><option value="M0">M0 (5개)</option><option value="M1">M1 (71개)</option><option value="M2">M2 (82개)</option></select></label>
+        <label class="ctx-item ctx-sel" id="ctx-model-wrap"><span class="ctx-k">모델</span><select id="sel-model">
+          <option value="lr_fixed">고정 Logistic Regression</option><option value="lr_tuned">튜닝 Logistic Regression</option>
+          <option value="rf">Random Forest</option><option value="xgb">XGBoost</option><option value="lgbm">LightGBM</option></select></label>
+        <span class="ctx-item ctx-perf" id="ctx-perf" hidden><span class="ctx-k">평가</span><strong>PhysioCGM 10명 LOSO, 60개 조합</strong></span>
+      </div>
+      <div class="sys" id="sys-status" role="status">서버 연결 중</div>
+      <div class="loadbar" id="loadbar" aria-hidden="true"></div>
+    </header>
+
+    <!-- ================================================================ 대시보드 -->
+    <section class="page" id="page-dashboard" aria-labelledby="h-dash">
+      <!-- 2026-11-30 추가 개선: 조건 -> 성능 한 줄 안내 -> ECG 입력·상태 -> 모델별 결과(핵심) -> 선택 상세 -> 상세 메뉴. 보조 정보는 아래 펼쳐보기 -->
+      <header class="ph">
+        <div><h1 id="h-dash">대시보드</h1>
+          <p class="ph-sub">고른 시각 직전 5분 ECG로 5개 모델의 15·30·45·60분 판정을 봅니다.</p></div>
+      </header>
+
+      <form class="panel cond" id="cond" aria-label="예측 조건" onsubmit="return false">
+        <label class="cf cf-pt">환자 <select id="c-patient"></select></label>
+        <label class="cf">측정 날짜 <select id="c-date"></select></label>
+        <div class="cf">
+          <label for="c-time">예측 기준 시각</label>
+          <div class="c-time-row">
+            <button type="button" class="btn-icon" id="win-prev" aria-label="이전 5분 창">&#8249;</button>
+            <select id="c-time" aria-describedby="c-time-hint"></select>
+            <button type="button" class="btn-icon" id="win-next" aria-label="다음 5분 창">&#8250;</button>
+          </div>
+        </div>
+        <div class="cf c-input" aria-live="polite">
+          <span class="c-k">ECG 입력 구간</span>
+          <strong id="c-ecg">–</strong>
+          <span class="c-sub" id="c-q"></span>
+        </div>
+        <button type="button" class="btn-primary" id="c-run">저혈당 예측 실행</button>
+        <p class="sr-only" id="c-time-hint">ECG가 있는 날짜와 5분 분석 창의 끝 시각만 고를 수 있습니다. 고른 시각 직전 5분 ECG가 모델 입력이고, 그 시각 이후는 예측 대상입니다.</p>
+      </form>
+
+      <section class="sig" id="d-brief" data-state="idle" role="status" aria-live="polite" aria-labelledby="sig-title">
+        <div class="sig-mark" aria-hidden="true"></div>
+        <div class="sig-body">
+          <h2 id="sig-title">예측 실행 전</h2>
+          <p class="sig-msg" id="sig-msg">'저혈당 예측 실행'을 누르면 고른 시각 직전 5분 ECG로 모델별·지평별 판정을 계산해 여기에 알립니다.</p>
+          <p class="sig-sub" id="sig-sub"></p>
+        </div>
+        <dl class="sig-meta" id="sig-meta"></dl>
+      </section>
+
+      <div class="alert" id="alert" data-state="idle" role="status" aria-live="polite" hidden>
+        <div class="alert-mark" aria-hidden="true"></div>
+        <div class="alert-body"><h2 id="alert-title"></h2><p id="alert-msg"></p></div>
+        <dl class="alert-meta" id="alert-meta"></dl>
+      </div>
+
+      <section class="panel ecg-card" aria-labelledby="h-ecg">
+        <div class="p-head p-head-row"><div><h2 id="h-ecg">ECG 입력과 분석 상태</h2>
+          <p class="hint" id="ecg-hint">기준 시각 직전 5분 ECG(전처리 후)와 R-peak(틸 점). 구간을 골라 확대해도 그래프 표시만 바뀌고 예측 입력·결과는 그대로입니다.</p></div>
+          <a class="more" id="d-ecg-more" href="#ecg">ECG·HRV 분석에서 자세히</a></div>
+        <div id="d-ecg" class="plot" style="height:240px"><div class="empty">예측 실행 전입니다.</div></div>
+        <dl class="facts-h" id="d-ecg-facts"></dl>
+      </section>
+
+      <section class="panel res-card" aria-labelledby="h-res">
+        <div class="res-head">
+          <div class="res-title"><h2 id="h-res">모델별 예측 결과</h2>
+            <div class="tabs" role="tablist" aria-label="특징 집합">
+              <button type="button" role="tab" id="tab-M0" data-set="M0" aria-controls="d-setinfo">M0<small>5개</small></button>
+              <button type="button" role="tab" id="tab-M1" data-set="M1" aria-controls="d-setinfo">M1<small>71개</small></button>
+              <button type="button" role="tab" id="tab-M2" data-set="M2" aria-controls="d-setinfo">M2<small>82개</small></button>
+            </div></div>
+          <ul class="legend" id="d-legend" aria-label="결과 상태"></ul>
+        </div>
+        <p class="hint res-hint" id="cmp-hint">칸 하나 = 모델 하나가 이 시각의 5분 창 하나로 낸 판정입니다.</p>
+        <p class="hint matrix-scroll-note">좁은 화면에서는 결과표를 좌우로 이동해 나머지 지평을 확인하세요.</p>
+        <div class="res-grid">
+          <div class="res-main">
+            <div class="tscroll matrix-scroll" role="region" aria-label="모델×예측 지평 결과표" tabindex="0"><table class="matrix" id="cmp" aria-describedby="cmp-hint"></table></div>
+            <details class="setinfo" id="d-setinfo" role="tabpanel"><summary>특징 집합 설명 보기</summary></details>
+          </div>
+          <aside class="res-detail" id="d-detail-card" aria-labelledby="d-detail-h">
+            <h3 id="d-detail-h">선택 결과 상세</h3>
+            <div id="d-detail"><p class="hint">결과표의 칸을 누르면 원점수, 임계값, 상대 백분위를 보여 줍니다.</p></div>
+          </aside>
+        </div>
+      </section>
+
+      <nav aria-labelledby="h-go">
+        <h2 class="sec-h" id="h-go">같은 조건으로 자세히 보기</h2>
+        <ul class="golinks" id="d-links"></ul>
+      </nav>
+
+      <details class="fold" id="d-ts-fold">
+        <summary><span class="fold-t">예측 점수 시간축</span><span class="hint">선택 모델의 창별 원점수를 이 환자 기록 전체에서 봅니다(추론이 연결된 조합만).</span></summary>
+        <p class="hint" id="ts-hint">점 하나는 그 예측 시점까지의 ECG 5분으로 따로 계산한 독립 예측입니다. 선은 읽기 쉽게 이은 것이며 시간에 따른 연속 추세나 누적 위험을 뜻하지 않습니다. 빨간 점선은 경보 임계값, 세로선은 고른 예측 시점입니다. 점을 누르면 그 시각으로 조건을 바꿉니다.</p>
+        <div id="ts-plot" class="plot" style="height:240px"></div>
+      </details>
+
+      <details class="fold" id="d-rec-fold">
+        <summary><span class="fold-t">환자 기록 개요</span><span class="hint">측정 기간, 세션, 5분 창 품질 판정, 사후 검증 자료 범위입니다.</span></summary>
+        <dl class="c-info" id="c-info" aria-label="환자 기록 정보"></dl>
+        <p class="hint">ECG가 있는 날짜와 5분 분석 창의 끝 시각만 고를 수 있습니다. 고른 시각 직전 5분 ECG가 모델 입력이고, 그 시각 이후는 예측 대상입니다.</p>
+        <dl class="kpis" id="pt-stats"></dl>
+        <h3 class="sub-h">5분 창 품질 판정</h3>
+        <p class="hint">시계 정각 5분 격자 창마다 기존 연구 품질 판정(L0 기록, L1 신호, L2 R-peak, L3 길이)을 그대로 표시합니다. 층 A만 모델 학습·주 평가에 쓰입니다.</p>
+        <div id="pt-quality" class="plot" style="height:250px"></div>
+        <h3 class="sub-h">세션과 ECG 기록</h3>
+        <p class="hint">Zephyr BioHarness 3 흉부 ECG, 250 Hz. 원본 파일은 읽기만 합니다.</p>
+        <div class="tscroll"><table class="tbl" id="pt-sessions"></table></div>
+        <h3 class="sub-h">사후 검증 자료</h3>
+        <p class="hint">CGM과 라벨은 모델 입력에 쓰지 않고 예측 결과 검증에서만 씁니다.</p>
+        <dl class="kv" id="pt-eval"></dl>
+      </details>
+
+      <details class="fold">
+        <summary><span class="fold-t">도움말</span><span class="hint">이 화면의 예측 방식, 지평, 백분위의 뜻</span></summary>
+        <div class="aux" id="aux" aria-label="계산 기준"></div>
+      </details>
+    </section>
+
+    <!-- ================================================================ ECG·HRV 분석 -->
+    <section class="page" id="page-ecg" hidden aria-labelledby="h-s">
+      <header class="ph">
+        <div><h1 id="h-s">ECG·HRV 분석</h1>
+          <p class="ph-sub">5분 ECG가 모델 입력 특징이 되기까지의 과정을 원본 파일에서 다시 계산해 보여 줍니다.</p></div>
+        <div class="ctl">
+          <label>분석 창 <select id="s-case"></select></label>
+          <button class="btn-secondary" id="s-dash" type="button">대시보드 시각으로</button>
+        </div>
+      </header>
+      <div class="verdict" id="s-verdict" role="status" aria-live="polite"><p class="v-line">원본 ECG 창을 고르면 계산합니다.</p></div>
+      <ol class="pipeline" id="s-steps" aria-label="처리 단계"></ol>
+
+      <section class="panel" aria-labelledby="h-strip">
+        <div class="p-head"><h2 id="h-strip">5분 ECG(전처리)와 R-peak</h2>
+          <p class="hint">회색 면은 창 앞 20초로 R-peak 검출에만 함께 넣고 HRV 특징에는 쓰지 않습니다. 세로선은 예측 기준 시각(창 끝)입니다. 아래 띠는 10초 조각 품질입니다. 파형을 누르면 아래 구간 상세가 그 위치로 이동하고, 틸 테두리가 구간 상세에서 보는 범위입니다.</p></div>
+        <div id="s-strip" class="plot" style="height:250px"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="s-detail-h">
+        <div class="p-head"><h2 id="s-detail-h">구간 상세</h2>
+          <p class="hint">위는 원본 ECG(기기 값), 아래는 NeuroKit2 기본 정리(ecg_clean) 뒤 신호와 R-peak(틸 세모)입니다. 5분~5초 구간을 골라 좌우로 넘겨 볼 수 있습니다.</p></div>
+        <div id="s-detail" class="plot" style="height:320px"></div>
+      </section>
+      <section class="panel" aria-labelledby="h-rr">
+        <div class="p-head"><h2 id="h-rr">RR 간격과 심박수</h2><p class="hint" id="s-rr-hint">채운 점은 HRV 계산에 쓴 RR, 빈 점은 M0 규칙(300~2000 ms 밖)으로 뺀 RR입니다. 심박수 = 60,000 / RR.</p></div>
+        <div id="s-rr" class="plot" style="height:300px"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="s-feat-h">
+        <div class="p-head p-head-row">
+          <div><h2 id="s-feat-h">모델 입력 특징</h2>
+            <p class="hint">경로 A = 동결 특징 파일 값(모델 학습·평가에 쓴 값), 경로 B = 이 화면에서 원본 ECG로 다시 계산한 값입니다. 둘이 같아야 합니다.</p></div>
+          <div class="tabs" role="tablist" aria-label="특징 집합" id="s-tabs">
+            <button type="button" role="tab" data-set="M0">M0<small>5개</small></button>
+            <button type="button" role="tab" data-set="M1">M1<small>71개</small></button>
+            <button type="button" role="tab" data-set="M2">M2<small>82개</small></button>
+          </div>
+        </div>
+        <p class="setnote" id="s-feat-note"></p>
+        <div class="scroll"><table class="tbl feat" id="s-feat"></table></div>
+      </section>
+
+      <details class="fold" id="s-aux-fold">
+        <summary><span class="fold-t">보조 분석: 주파수 영역과 Poincaré plot</span><span class="hint">연구 F2 계산과 같은 스펙트럼, M0 규칙의 이웃 RR 쌍</span></summary>
+        <div class="row r-half">
+          <figure class="cv"><figcaption>주파수 영역 파워 스펙트럼(PSD) <span id="s-psd-cap"></span></figcaption><div id="s-psd" class="plot" style="height:290px"></div><p class="hint" id="s-psd-note"></p></figure>
+          <figure class="cv"><figcaption>Poincaré plot <span>(가로 = RR n, 세로 = RR n+1)</span></figcaption><div id="s-poin" class="plot" style="height:290px"></div><p class="hint" id="s-poin-note"></p></figure>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary><span class="fold-t">계산 방식과 의존 자료</span></summary>
+        <div class="aux" id="s-aux" aria-label="계산 방식과 의존 자료"></div>
+      </details>
+    </section>
+
+    <!-- ================================================================ 예측 결과 검증 -->
+    <section class="page" id="page-verify" hidden aria-labelledby="h-v">
+      <header class="ph">
+        <div><h1 id="h-v">예측 결과 검증</h1>
+          <p class="ph-sub">실제 CGM 기록으로 예측을 사후에 확인합니다. CGM은 모델 입력에 쓰지 않습니다.</p></div>
+        <div class="ctl">
+          <label>예측 지평 <select id="v-h"><option value="15">15분</option><option value="30" selected>30분</option><option value="45">45분</option><option value="60">60분</option></select></label>
+          <label>경보 억제(불응기) <select id="v-r"><option value="15">R15 (보조)</option><option value="30" selected>R30 (주 기준)</option><option value="60">R60 (보조)</option></select></label>
+        </div>
+      </header>
+      <div class="tabs tabs-line" role="tablist" aria-label="검증 단위" id="v-tabs">
+        <button type="button" role="tab" data-vt="one" id="vt-one" aria-controls="v-one">개별 예측 검증<small>5분 창 하나</small></button>
+        <button type="button" role="tab" data-vt="event" id="vt-event" aria-controls="v-event">사건 단위 검증<small>환자 전체 기록</small></button>
+      </div>
+
+      <div id="v-one" role="tabpanel" aria-labelledby="vt-one">
+        <div class="verdict" id="v-one-head" aria-live="polite"></div>
+        <div class="row r-v1">
+          <section class="panel" aria-labelledby="h-v1p">
+            <div class="p-head"><h2 id="h-v1p">기준 시각 전후 실제 CGM</h2>
+              <p class="hint">진한 띠 = ECG 입력 5분, 옅은 초록 띠 = 예측 대상 구간(기준 시각 초과 ~ + 지평), 빨간 점선 = 70 mg/dL, 빨간 세로선 = 실제 새 저혈당 시작입니다.</p></div>
+            <div id="v-one-plot" class="plot" style="height:330px"></div>
+          </section>
+          <section class="panel" aria-labelledby="h-v1d">
+            <div class="p-head"><h2 id="h-v1d">판정과 실제 결과</h2></div>
+            <div id="v-one-detail"></div>
+          </section>
+        </div>
+      </div>
+
+      <div id="v-event" role="tabpanel" aria-labelledby="vt-event" hidden>
+        <div class="verdict" id="v-verdict" role="status" aria-live="polite"><p class="v-line">검증 자료를 불러오는 중입니다.</p></div>
+        <dl class="kpis" id="v-kpis"></dl>
+        <section class="panel" aria-labelledby="h-vr">
+          <div class="p-head"><h2 id="h-vr">경보 억제 기준별 비교</h2><p class="hint">R30(직전 30분 안에 경보가 있으면 다시 세지 않음)이 주 결과이고 R15·R60은 보조입니다.</p></div>
+          <div class="tscroll"><table class="tbl" id="v-rtab"></table></div>
+        </section>
+        <div class="cases" id="v-cases"></div>
+        <div class="panel v-sel" id="v-sel" hidden></div>
+        <section class="panel" aria-labelledby="h-vp">
+          <div class="p-head"><h2 id="h-vp">경보와 실제 혈당</h2>
+            <p class="hint">위는 사후 CGM과 70 mg/dL 기준선, 옅은 빨강은 저혈당 사건(70 이하 15분 이상, 새 사건)입니다. 가운데는 모델 원점수와 임계값이며 경보는 예측 시점(5분 창 끝)에 있습니다. 옅은 초록 띠는 사건에 귀속된 경보의 예측 범위입니다. 아래는 예측 시점별 평가 구분입니다.</p></div>
+          <div id="v-plot" class="plot" style="height:520px"></div>
+        </section>
+        <div class="row r-v2">
+          <section class="panel" aria-labelledby="h-ve">
+            <div class="p-head"><h2 id="h-ve">저혈당 사건</h2><p class="hint">ECG 기록 기간에 걸친 사건입니다. 행을 누르면 시간축이 그 사건으로 이동합니다.</p></div>
+            <div class="tscroll"><table class="tbl evt" id="v-events"></table></div>
+          </section>
+          <details class="fold fold-in" open>
+            <summary><span class="fold-t">평가 기준과 제외 사유</span></summary>
+            <div class="aux aux-1" id="v-aux" aria-label="평가 기준과 제외 사유"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ 모델 성능 분석 -->
+    <section class="page" id="page-performance" hidden aria-labelledby="h-p">
+      <header class="ph">
+        <div><h1 id="h-p">모델 성능 분석</h1>
+          <p class="ph-sub">PhysioCGM 10명 LOSO 본실험(60개 조합, 600폴드)과 추가 분석을 같은 기준으로 비교합니다. 이 화면은 모델 순위를 매기지 않습니다.</p></div>
+        <div class="ctl">
+          <label>지표 <select id="p-metric">
+            <option value="macro_auroc">환자 평균 AUROC</option><option value="auroc">통합 AUROC</option>
+            <option value="macro_auprc">환자 평균 AUPRC</option><option value="lift">양성 비율 대비 향상도</option>
+            <option value="brier">Brier 점수</option>
+            <option value="det_rate">사건 탐지율</option><option value="fa_per_h">시간당 오경보(FA/h)</option>
+            <option value="ppv">경보 PPV</option><option value="lead">선행 시간 중앙값</option></select></label>
+          <label>불응기 <select id="p-r"><option value="15">R15</option><option value="30" selected>R30 (주)</option><option value="60">R60</option></select></label>
+          <label>평가 대상 <select id="p-ev"><option value="main" selected>층 A 주 평가</option><option value="applyB">층 B 적용 (보조)</option></select></label>
+        </div>
+      </header>
+      <div class="tabs tabs-line" role="tablist" aria-label="성능 분석 구분" id="p-tabs">
+        <button type="button" role="tab" data-pt="overview" id="pt-overview" aria-controls="pp-overview">종합 결과</button>
+        <button type="button" role="tab" data-pt="model" id="pt-model" aria-controls="pp-model">모델별 비교</button>
+        <button type="button" role="tab" data-pt="horizon" id="pt-horizon" aria-controls="pp-horizon">예측 지평별</button>
+        <button type="button" role="tab" data-pt="set" id="pt-set" aria-controls="pp-set">특징 집합별</button>
+        <button type="button" role="tab" data-pt="event" id="pt-event" aria-controls="pp-event">사건 단위·추가 분석</button>
+        <button type="button" role="tab" data-pt="external" id="pt-external" aria-controls="pp-external">외부 검증</button>
+      </div>
+      <div class="verdict" id="p-verdict" role="status" aria-live="polite"><p class="v-line">성능 집계를 불러오는 중입니다.</p></div>
+
+      <!-- 8.1 종합 -->
+      <div class="ptab" id="pp-overview" role="tabpanel" aria-labelledby="pt-overview">
+        <dl class="kpis" id="p-kpis"></dl>
+        <div class="row r-p1">
+          <section class="panel" aria-labelledby="p-table-h">
+            <div class="p-head"><h2 id="p-table-h">조합별 성능 (탐색 비교)</h2>
+              <p class="hint">모델 5 x 특징 집합 3 x 예측 지평 4. 가는 막대는 환자 부트스트랩 95% 구간, 눈금선은 0.5(무작위 수준)입니다. 칸을 누르면 오른쪽과 다른 탭의 비교가 그 조합으로 바뀝니다.</p>
+              <p class="heat-key" id="p-heat-key"></p></div>
+            <div class="ptools"><button type="button" class="btn-text" id="p-csv-grid">CSV 저장 (60개 조합, 모든 지표)</button></div>
+            <div class="tscroll"><table class="tbl heat" id="p-table"></table></div>
+          </section>
+          <section class="panel" aria-labelledby="p-sel-h">
+            <div class="p-head"><h2 id="p-sel-h">고른 조합</h2><p class="hint" id="p-sel-hint">환자별 AUROC입니다.</p></div>
+            <div id="p-pts" class="plot" style="height:300px"></div>
+            <dl class="kv p-kv" id="p-kv"></dl>
+          </section>
+        </div>
+        <section class="panel primary-band" id="p-primary" aria-labelledby="h-pp">
+          <div class="p-head"><h2 id="h-pp">사전 지정 주 비교</h2>
+            <p class="hint">연구 설계(v91)에서 미리 정한 비교 하나입니다. 30분 지평, 고정 Logistic Regression, M1과 M0의 환자 평균 AUROC 차이, 환자 부트스트랩 95% 구간.</p></div>
+          <div class="pp-body"><div id="p-primary-plot" class="plot" style="height:96px"></div><div class="pp-text" id="p-primary-text"></div></div>
+        </section>
+        <div class="row r-cohort">
+          <section class="panel" aria-labelledby="h-pdata">
+            <div class="p-head"><h2 id="h-pdata">데이터셋과 환자 구성</h2><p class="hint">30분 지평 분석 행 기준(층 A 주 평가 + 층 B 적용). 라벨 값은 보이지 않고 창 수만 셉니다.</p></div>
+            <div class="tscroll"><table class="tbl" id="p-cohort"></table></div>
+          </section>
+          <section class="panel" aria-labelledby="h-phz">
+            <div class="p-head"><h2 id="h-phz">예측 지평별 양성 창과 사건</h2><p class="hint">층 A 주 평가. 지평이 길수록 한 사건을 미리 알릴 수 있는 양성 창이 늘어납니다.</p></div>
+            <div class="tscroll"><table class="tbl" id="p-hz"></table></div>
+          </section>
+        </div>
+        <section class="panel" aria-labelledby="h-pfind">
+          <div class="p-head"><h2 id="h-pfind">연구 결과와 한계</h2><p class="hint">공식 결과 보고서와 추가 분석 보고서에 기록된 내용만 옮겼습니다.</p></div>
+          <div class="aux" id="p-findings"></div>
+        </section>
+      </div>
+
+      <!-- 8.2 모델별 -->
+      <div class="ptab" id="pp-model" role="tabpanel" aria-labelledby="pt-model" hidden>
+        <section class="panel" id="p-cmp" aria-labelledby="p-cmp-h">
+          <div class="p-head"><h2 id="p-cmp-h">같은 조건의 모델 비교</h2>
+            <p class="hint" id="p-cmp-hint">5분 창 단위 분류 성능, 10개 외부 LOSO 폴드의 평가 점수를 모은 통합(Pooled) 기준입니다. 종합 결과 표에서 고른 조합의 특징 집합·예측 지평이 같은 모델끼리 겹쳐 봅니다.</p></div>
+          <div class="row r-half">
+            <figure class="cv"><figcaption>ROC 곡선 <span>(가로 = 1 - 특이도, 세로 = 재현율)</span></figcaption><div id="p-roc" class="plot" style="height:340px"></div></figure>
+            <figure class="cv"><figcaption>Precision-Recall 곡선 <span>(가로 = 재현율, 세로 = 정밀도)</span></figcaption><div id="p-prc" class="plot" style="height:340px"></div></figure>
+          </div>
+          <p class="hint cv-note" id="p-cv-note"></p>
+          <div class="ptools"><button type="button" class="btn-text" id="p-csv-cls">CSV 저장 (이 조건의 모델 비교표)</button></div>
+          <div class="cmp-body">
+            <div class="tscroll"><table class="tbl cls" id="p-cls"></table></div>
+            <div class="cm" id="p-cm" aria-label="고른 모델의 혼동 행렬"></div>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="h-pbest">
+          <div class="p-head"><h2 id="h-pbest">모델별 관측 범위</h2><p class="hint" id="p-best-hint">모델마다 12개 조합(특징 집합 3 x 지평 4)에서 관측된 값의 최소·최대입니다. 관측된 최고값은 통계적으로 입증된 우수성이 아닙니다.</p></div>
+          <div class="tscroll"><table class="tbl" id="p-best"></table></div>
+        </section>
+      </div>
+
+      <!-- 8.3 지평별 -->
+      <div class="ptab" id="pp-horizon" role="tabpanel" aria-labelledby="pt-horizon" hidden>
+        <section class="panel" aria-labelledby="h-phz2">
+          <div class="p-head"><h2 id="h-phz2">예측 지평에 따른 변화</h2><p class="hint" id="p-trend-hint">위에서 고른 지표입니다. 세로 막대는 환자 부트스트랩 95% 구간이며 구간이 없는 지표는 점만 보입니다.</p></div>
+          <div class="row r-half">
+            <figure class="cv"><figcaption id="p-byh-cap">예측 지평별</figcaption><div id="p-byh" class="plot" style="height:300px"></div></figure>
+            <figure class="cv"><figcaption id="p-byh2-cap">예측 지평별 사건 탐지율과 오경보</figcaption><div id="p-byh2" class="plot" style="height:300px"></div></figure>
+          </div>
+          <p class="hint cv-note" id="p-trend-note"></p>
+        </section>
+        <section class="panel" aria-labelledby="h-phz3">
+          <div class="p-head"><h2 id="h-phz3">지평별 사건 단위 성능</h2><p class="hint" id="p-hzev-hint"></p></div>
+          <div class="tscroll"><table class="tbl" id="p-hzev"></table></div>
+        </section>
+        <div class="note-box" id="p-hz-note"></div>
+      </div>
+
+      <!-- 8.4 집합별 -->
+      <div class="ptab" id="pp-set" role="tabpanel" aria-labelledby="pt-set" hidden>
+        <section class="panel" aria-labelledby="h-pset">
+          <div class="p-head"><h2 id="h-pset">특징 집합에 따른 변화</h2></div>
+          <figure class="cv"><figcaption id="p-bys-cap">특징 집합별</figcaption><div id="p-bys" class="plot" style="height:300px"></div></figure>
+        </section>
+        <section class="panel" aria-labelledby="h-pfs">
+          <div class="p-head p-head-row"><div><h2 id="h-pfs">특징 집합 간 짝 차이와 다중비교 보정</h2>
+            <p class="hint" id="p-fs-hint">같은 모델·지평에서 두 집합의 같은 환자 부트스트랩 차이입니다(FS 묶음 60개 비교, Holm·BH 보정). 사전 지정 주 비교가 아니므로 탐색 결과입니다.</p></div>
+            <label class="ctl-inline">비교 <select id="p-fs-pair"><option value="M1 - M0">M1 - M0</option><option value="M2 - M0">M2 - M0</option><option value="M2 - M1">M2 - M1</option></select></label></div>
+          <div class="tscroll"><table class="tbl" id="p-paired"></table></div>
+        </section>
+        <section class="panel" aria-labelledby="h-ppt">
+          <div class="p-head"><h2 id="h-ppt">환자별 차이</h2><p class="hint" id="p-ptdiff-hint"></p></div>
+          <div id="p-ptdiff" class="plot" style="height:300px"></div>
+        </section>
+      </div>
+
+      <!-- 8.5 사건·추가 -->
+      <div class="ptab" id="pp-event" role="tabpanel" aria-labelledby="pt-event" hidden>
+        <section class="panel" aria-labelledby="h-pev">
+          <div class="p-head"><h2 id="h-pev">사건 단위 성능 (본실험 공식)</h2><p class="hint" id="p-ev-hint"></p></div>
+          <div class="tscroll"><table class="tbl" id="p-evtab"></table></div>
+        </section>
+        <p class="explore-tag">아래는 본실험 뒤 수행한 탐색적 추가 분석입니다. 본실험 결론과 구분해서 읽습니다.</p>
+        <section class="panel" aria-labelledby="h-pnull">
+          <div class="p-head"><h2 id="h-pnull">Circular shift 대조 분석</h2><p class="hint" id="p-null-hint"></p></div>
+          <div class="row r-null">
+            <figure class="fig"><div id="p-null" class="plot" style="height:300px"></div></figure>
+            <div class="tscroll"><table class="tbl" id="p-nulltab"></table></div>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="h-pq">
+          <div class="p-head"><h2 id="h-pq">신호 품질 민감도 분석 (3-A)</h2><p class="hint" id="p-q-hint"></p></div>
+          <div class="tscroll"><table class="tbl" id="p-qtab"></table></div>
+        </section>
+        <section class="panel" aria-labelledby="h-pb">
+          <div class="p-head"><h2 id="h-pb">Layer B 상세 분석 (3-B)</h2><p class="hint" id="p-b-hint"></p></div>
+          <div class="tscroll"><table class="tbl" id="p-btab"></table></div>
+        </section>
+      </div>
+
+      <!-- 8.6 외부 검증 -->
+      <div class="ptab" id="pp-external" role="tabpanel" aria-labelledby="pt-external" hidden>
+        <div id="p-ext"></div>
+      </div>
+
+      <details class="fold">
+        <summary><span class="fold-t">집계 방식, 지표 정의, 출처</span></summary>
+        <div class="aux" id="p-aux" aria-label="집계 방식과 출처"></div>
+      </details>
+    </section>
+
+    <footer class="foot"><p>GLUVI 연구용 프로토타입. 과거 환자 기록을 다시 계산한 재현·검증 화면이며 실시간 측정이나 의료 서비스가 아닙니다. 모델 점수는 보정되지 않았으며 확률이 아닙니다. 모델 입력은 직전 5분 ECG에서 계산한 HRV 특징뿐이며, CGM·식사·인슐린·운동 정보는 모델 입력에 쓰지 않습니다.</p></footer>
+  </div>
+</div>
+</body>
+</html>

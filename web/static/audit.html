@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Gluvi 화면 점검용</title>
+<!-- U4(v116) 자동 점검 전용 페이지. headless 브라우저는 창 폭을 약 480px 아래로 줄이지 못해, 앱을 정확한 폭의 iframe에 넣어
+     390px 등 좁은 화면을 재현하고, 앱의 점검 기록(#audit)을 이 문서로 복사한다(같은 출처). 일반 사용 화면에는 연결하지 않는다.
+     사용: /static/audit.html?w=390&h=6000&page=dashboard%3Fset%3DM0 -->
+<style>html, body { margin: 0; background: #fff; } iframe { border: 0; display: block; }</style>
+</head>
+<body>
+<iframe id="f" title="점검 대상 화면"></iframe>
+<script>
+const q = new URLSearchParams(location.search);
+const w = Number(q.get("w") || 390), h = Number(q.get("h") || 6000);
+const f = document.getElementById("f");
+f.width = w; f.height = h;
+f.src = `/?audit=${q.get("audit") || "1"}#${q.get("page") || "dashboard"}`;
+// 앱의 점검 기록이 생기면 이 문서로 복사(dump-dom은 iframe 안을 담지 않음)
+const poll = setInterval(() => {
+  try {
+    const a = f.contentDocument && f.contentDocument.getElementById("audit");
+    if (a) {
+      const p = document.createElement("pre");
+      p.id = "audit"; p.hidden = true; p.textContent = a.textContent;
+      document.body.appendChild(p);
+      clearInterval(poll);
+    }
+  } catch (e) { /* 로딩 중 */ }
+}, 500);
+</script>
+</body>
+</html>
